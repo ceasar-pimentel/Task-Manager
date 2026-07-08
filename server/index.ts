@@ -4,6 +4,9 @@ import cors from 'cors';
 import helmet from 'helmet';
 import pool from './db.js';
 import { startCronJobs } from './cron.js';
+import authRoutes from './routes/auth.js';
+import taskRoutes from './routes/tasks.js';
+import authMiddleWare from './middleware/auth.js';
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -34,6 +37,8 @@ app.use(
 
 app.use(express.json()); // parse incoming json requests
 
+app.use('/auth', authRoutes);
+app.use('/tasks', authMiddleWare, taskRoutes);
 pool.query('SELECT NOW()', (err, res) => {
     if (err) {
         console.error('Database connection failed:', err.message);
